@@ -6,13 +6,13 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#FFFFFF">
 <title>Tiến độ mục tiêu tuyển sinh · Engonow</title>
-<meta name="description" content="Tái tục, doanh thu mới và học viên mới của kỳ KPI đang chạy, tính bằng tỷ lệ % so với mục tiêu và nhịp cần có. Trang nội bộ của Khối Vận hành Engonow.">
+<meta name="description" content="Tái tục, doanh thu mới, học viên mới và chuyển đổi lead của kỳ KPI đang chạy, tính bằng tỷ lệ % so với mục tiêu và nhịp cần có. Trang nội bộ của Khối Vận hành Engonow.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Engonow">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:url" content="https://khang-engonow.github.io/tien-do-tuyen-sinh/">
 <meta property="og:title" content="Tiến độ mục tiêu tuyển sinh · Engonow">
-<meta property="og:description" content="Tái tục, doanh thu mới và học viên mới của kỳ KPI đang chạy, tính bằng tỷ lệ % so với mục tiêu và nhịp cần có. Trang nội bộ của Khối Vận hành Engonow.">
+<meta property="og:description" content="Tái tục, doanh thu mới, học viên mới và chuyển đổi lead của kỳ KPI đang chạy, tính bằng tỷ lệ % so với mục tiêu và nhịp cần có. Trang nội bộ của Khối Vận hành Engonow.">
 <meta property="og:image" content="https://khang-engonow.github.io/tien-do-tuyen-sinh/assets/og-tien-do-tuyen-sinh-v1.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -152,6 +152,26 @@ body{margin:0;-webkit-font-smoothing:antialiased}
 .eo-foot ul{margin:8px 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;line-height:1.6}
 .eo-sign{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--hair);padding-top:12px;font-size:11.5px}
 .eo-sign b{font-family:"EO Lora","Lora",Georgia,serif;color:var(--g);letter-spacing:.14em}
+/* lead (08/12/2026): thanh ngang ty trong, thanh xep chong ket qua; navy cho so lieu, garnet chi cho lead mo qua 7 ngay */
+.eo-h3{margin:26px 0 0;font-size:15px;font-weight:700;color:var(--ink)}
+.eo-bars{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.eo-br{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 7.2em;align-items:center;gap:6px 12px}
+.eo-br-n{font-size:13px;font-weight:600;color:var(--ink);line-height:1.3}
+.eo-br-t{position:relative;height:10px;border-radius:999px;background:var(--track);overflow:hidden}
+.eo-br-t i{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:999px;background:var(--navy);transition:width .7s var(--ease)}
+.eo-br-v{font-size:14px;font-weight:700;color:var(--ink);text-align:right;line-height:1.2;font-variant-numeric:tabular-nums}
+.eo-br-v small{display:block;font-size:11px;font-weight:600;color:var(--slate)}
+.eo-br.muted .eo-br-n{color:var(--slate);font-style:italic}
+.eo-br.muted .eo-br-t i{background:var(--navy-3)}
+.eo-br.warn .eo-br-n,.eo-br.warn .eo-br-v{color:var(--gd)}
+.eo-br.warn .eo-br-t i{background:var(--g)}
+.eo-stack{display:flex;height:16px;margin-top:16px;border-radius:999px;overflow:hidden;background:var(--track)}
+.eo-stack i{display:block;height:100%;transition:width .7s var(--ease)}
+.eo-stack i.won{background:var(--navy)}.eo-stack i.open{background:var(--navy-3)}.eo-stack i.fail{background:#D5D9E3}
+.eo-stats .eo-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.eo-dot.won{background:var(--navy)}.eo-dot.open{background:var(--navy-3)}.eo-dot.fail{background:#D5D9E3}
+@media (max-width:540px){.eo-br{grid-template-columns:minmax(0,1fr) auto}.eo-br-n{grid-column:1/-1}.eo-br-v{min-width:6.6em}}
+@media (prefers-reduced-motion:reduce){.eo-br-t i,.eo-stack i{transition:none}}
 @media (max-width:640px){.eo-ytd{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:540px){.eo-pill{font-size:10.5px;padding:2px 8px;max-width:100%;white-space:normal;text-align:center;line-height:1.3}.eo-cap{font-size:10.5px;letter-spacing:.08em}.eo-h1{font-size:25px}.eo-hero{padding:16px 0 24px}.eo-card{padding:24px 0}.eo-rings{gap:6px}.eo-stats dd{font-size:19px}.eo-avg-n{font-size:38px}.eo-yt dd{font-size:26px}.eo-yt{padding:12px 13px}}
 /* chuyen canh: moi phan hien dan mot lan khi cuon toi */
@@ -275,6 +295,49 @@ body{margin:0;-webkit-font-smoothing:antialiased}
     </div>
   </section>
 
+  <section class="eo-card eo-rv" id="chuyen-doi-lead">
+    <h2>Chuyển đổi lead</h2>
+    <p class="eo-def" data-show="lead">Lead nhận trong tháng <b data-draw="f" data-source="lsel" data-field="label" data-row="0">—</b> theo sổ lead của Sales (<span data-draw="f" data-fmt="lc" data-source="lsel" data-field="state" data-row="0">—</span>). Chuyển đổi = lead đã đăng ký học ÷ tổng lead nhận trong tháng. Chạm một cột để xem tháng đó.</p>
+    <p class="eo-def" data-show="nolead" hidden>Chưa có số liệu lead cho tháng này.</p>
+    <dl class="eo-ytd" data-show="lead">
+      <div class="eo-yt"><dt>Chuyển đổi</dt><dd><span data-draw="num" data-source="lsel" data-field="conv" data-row="0">—</span><small>%</small></dd><p>Trên lead đã có kết quả: <b data-draw="f" data-source="lsel" data-field="conv_closed" data-row="0">—</b>%</p></div>
+      <div class="eo-yt"><dt>Đang chăm sóc</dt><dd><span data-draw="num" data-source="lsel" data-field="open_pct" data-row="0">—</span><small>%</small></dd><p>lead của tháng chưa có kết quả</p></div>
+      <div class="eo-yt"><dt>Không chốt</dt><dd><span data-draw="num" data-source="lsel" data-field="fail_pct" data-row="0">—</span><small>%</small></dd><p data-show="lfail"><b data-draw="f" data-source="lsel" data-field="why_none" data-row="0">—</b>% trong số này không ghi lý do</p></div>
+      <div class="eo-yt"><dt>TB các tháng trước trong năm</dt><dd><span data-draw="num" data-source="lsel" data-field="ytd_conv" data-row="0">—</span><small>%</small></dd><p data-show="lcmp">Tháng đang xem: <b data-draw="sign" data-source="lsel" data-field="cmp_conv" data-row="0">—</b> điểm</p><p data-show="lnocmp" hidden>Tháng chưa hết, chưa so</p><p data-show="lnoytd" hidden>Chưa có tháng trước trong năm</p></div>
+    </dl>
+    <div class="eo-chart eo-chart-sm" data-draw="lconv" data-source="leadm"></div>
+  </section>
+
+  <div class="eo-grid eo-rv">
+    <section class="eo-card" id="nguon-lead">
+      <h2>Nguồn lead</h2>
+      <p class="eo-def">Thanh là tỷ trọng của nguồn trong lead tháng <span data-draw="f" data-source="lsel" data-field="label" data-row="0">—</span>; số nhỏ bên phải là tỷ lệ chuyển đổi của riêng nguồn đó. Nguồn theo mã C1 Sales chọn trong sổ lead; ô để trống tính là Chưa ghi nguồn.</p>
+      <div class="eo-bars" data-draw="lbars" data-list="src" data-source="lsel"></div>
+    </section>
+    <section class="eo-card" id="ly-do-khong-chot">
+      <h2>Lý do không chốt</h2>
+      <p class="eo-def">Tỷ trọng từng nhóm lý do trong số lead không chốt của tháng <span data-draw="f" data-source="lsel" data-field="label" data-row="0">—</span>, gom từ ghi chú của Sales. Trang chỉ ghi nhóm, không ghi chi tiết từng trường hợp.</p>
+      <div class="eo-bars" data-draw="lbars" data-list="why" data-source="lsel"></div>
+    </section>
+  </div>
+
+  <section class="eo-card eo-rv" id="tien-do-cham-soc">
+    <h2>Tiến độ chăm sóc lead</h2>
+    <p class="eo-def" data-show="lead">Kết quả của lead nhận trong tháng <b data-draw="f" data-source="lsel" data-field="label" data-row="0">—</b>, tính đến ngày cập nhật.</p>
+    <div data-show="lead">
+      <div data-draw="lcare" data-source="lsel"></div>
+      <dl class="eo-stats">
+        <div><dt><span class="eo-dot won"></span>Đã đăng ký</dt><dd><span data-draw="f" data-source="lsel" data-field="won_pct" data-row="0">—</span><small>%</small></dd></div>
+        <div><dt><span class="eo-dot open"></span>Đang chăm sóc</dt><dd><span data-draw="f" data-source="lsel" data-field="open_pct" data-row="0">—</span><small>%</small></dd></div>
+        <div><dt><span class="eo-dot fail"></span>Không chốt</dt><dd><span data-draw="f" data-source="lsel" data-field="fail_pct" data-row="0">—</span><small>%</small></dd></div>
+      </dl>
+    </div>
+    <h3 class="eo-h3">Lead còn đang chăm sóc, mọi tháng</h3>
+    <p class="eo-def" data-show="lopen">Chia theo số ngày từ ngày nhận data đến ngày cập nhật <span data-draw="f" data-source="leadopen" data-field="asof_vi" data-row="0">—</span>. Lead mở lâu nhất: <b data-draw="f" data-source="leadopen" data-field="oldest" data-row="0">—</b> ngày. Tháng còn lead mở: <span data-draw="f" data-source="leadopen" data-field="months_vi" data-row="0">—</span><span data-show="learlier"> (<b data-draw="f" data-source="leadopen" data-field="earlier" data-row="0">—</b>% số lead đang mở là của các tháng trước)</span>.</p>
+    <p class="eo-def" data-show="lnoopen" hidden>Không còn lead nào đang chăm sóc.</p>
+    <div class="eo-bars" data-draw="lbars" data-list="age" data-source="leadopen"></div>
+  </section>
+
   <div class="eo-grid eo-rv">
     <section class="eo-card" id="tien-do-ky">
       <h2>Doanh thu mới theo ngày trong kỳ</h2>
@@ -311,7 +374,7 @@ body{margin:0;-webkit-font-smoothing:antialiased}
   </section>
 
   <section class="eo-card eo-foot eo-rv" id="che-so">
-    <p>Trang dùng chung cho nhiều phòng ban nên chỉ hiển thị tỷ lệ % so với mục tiêu. Số tiền, số học viên và mục tiêu tuyệt đối không có trên trang và trong dữ liệu của trang.</p>
+    <p>Trang dùng chung cho nhiều phòng ban nên chỉ hiển thị tỷ lệ %. Số tiền, số học viên, số lead và mục tiêu tuyệt đối không có trên trang và trong dữ liệu của trang.</p>
     <details id="cach-tinh">
       <summary>Nguồn và cách tính</summary>
       <ul>
@@ -321,6 +384,12 @@ body{margin:0;-webkit-font-smoothing:antialiased}
         <li>Trung bình đến kỳ đang xem = trung bình cộng % các kỳ đã chốt trong năm, tính đến kỳ đó. Kỳ đang chạy chưa vào trung bình. Bình quân mỗi học viên mới của cả giai đoạn = tổng thực thu ÷ tổng học viên mới của các kỳ đó.</li>
         <li>"So với TB các kỳ trước" lấy kết quả chốt của kỳ đang xem (kỳ đang chạy thì lấy mức cuối kỳ nếu giữ tốc độ) trừ trung bình các kỳ trước nó trong năm.</li>
         <li>Đường doanh thu mới theo ngày lấy từ bảng theo dõi doanh số của từng tháng, quy về đúng % trong bảng KPI ở ngày cuối; dòng không ghi ngày (điều chỉnh, dòng của tháng sau) không vào đường. T2/2026 không có đường theo ngày vì sổ chỉ ghi từ ngày 01/03. Trung bình cùng ngày lấy các kỳ trước trong năm có đường theo ngày.</li>
+        <li>Lead lấy từ tab LEAD - CONVERSION RATE trong sổ Sales. Tháng của lead là khối tháng trong sổ (tháng nhận data), nên có thể lệch vài ngày so với kỳ KPI cùng tên (kỳ chạy từ ngày 06).</li>
+        <li>Chuyển đổi = lead WON ÷ tổng lead của tháng. "Trên lead đã có kết quả" = lead WON ÷ (lead WON + lead không chốt). Lead đang chăm sóc là lead có trạng thái IN PROGRESS hoặc chưa ghi trạng thái; tháng còn lead đang chăm sóc thì tỷ lệ chuyển đổi chưa phải số cuối.</li>
+        <li>TB các tháng trước trong năm = tổng lead WON ÷ tổng lead của các tháng đã hết trong năm, trước tháng đang xem. Tháng chưa hết thì chưa so.</li>
+        <li>Nguồn lead theo mã nguồn cấp 1 (cột MÃ NGUỒN C1) Sales chọn trong sổ; ô để trống tính là Chưa ghi nguồn.</li>
+        <li>Lý do không chốt gom từ cột Note của lead không chốt theo từ khoá: kẹt lịch hoặc chưa xếp được lớp, học phí, chọn nơi học khác, ở xa, hẹn học sau, thấy chưa phù hợp, không phản hồi. Ghi chú để trống hoặc chỉ ghi tên lớp tính là Không ghi lý do.</li>
+        <li>Lead đang chăm sóc theo số ngày = số ngày từ ngày nhận data đến ngày cập nhật. Trên 7 ngày tô đỏ để Sales và Student Service ưu tiên gọi lại.</li>
         <li>Vượt nhịp: cao hơn nhịp từ một phần mười trở lên. Theo kịp nhịp: bằng hoặc cao hơn nhịp. Sát nhịp: thấp hơn nhịp không quá một phần mười. Chậm nhịp: thấp hơn nữa. Kỳ đã chốt: Đã đạt mục tiêu, Gần đạt (từ 90% mục tiêu), Chưa đạt.</li>
       </ul>
     </details>
@@ -330,8 +399,8 @@ body{margin:0;-webkit-font-smoothing:antialiased}
 
 </main>
 <script src="assets/d3.min.js"></script>
-<script src="dash-lite.js?v=20261127"></script>
-<script src="app.js?v=20261127"></script>
+<script src="dash-lite.js?v=20261208"></script>
+<script src="app.js?v=20261208"></script>
 <script src="reveal.js?v=20261127"></script>
 </body>
 </html>

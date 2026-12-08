@@ -1,6 +1,6 @@
 // dash-lite.js — runtime nho cho trang tien do KPI khi dang ngoai Claude (GitHub Pages).
 // Cung API voi trang Data cua Claude ma app.js dung: loader, calc, draw, onData, data, params, setParams.
-// Du lieu: data/kpi.json (months, kpi) va data/daily.json (duong doanh thu moi theo ngay).
+// Du lieu: data/kpi.json (months, kpi), data/daily.json (duong doanh thu moi theo ngay), data/leads.json (lead, tu 08/12/2026).
 (function () {
   const L = {}, C = {}, D = {}, O = [], rows = {}, state = new Map();
   let status = 'loading', params = {}, queued = false;
@@ -52,9 +52,12 @@
   async function load() {
     try {
       const get = (u) => fetch(u, {cache: 'no-cache'}).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
-      const [file, daily] = await Promise.all([get('data/kpi.json'), get('data/daily.json')]);
+      // data/leads.json (08/12/2026): chuyen doi lead, nguon, ly do, tien do cham soc; thieu file thi phan lead bao chua co so lieu
+      const [file, daily, leads] = await Promise.all([get('data/kpi.json'), get('data/daily.json'), get('data/leads.json').catch(() => null)]);
       for (const id in L) rows[id] = L[id]({answer: file});
       rows.daily = Array.isArray(daily) ? daily : [];
+      rows.leadm = leads && Array.isArray(leads.months) ? leads.months : [];
+      rows.leadopen = leads && leads.open ? [Object.assign({asof_vi: leads.asof_vi, months_vi: (leads.open.months || []).join(', ')}, leads.open)] : [];
       status = 'ok';
     } catch (e) {
       console.error(e);

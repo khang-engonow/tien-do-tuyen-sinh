@@ -63,6 +63,17 @@ dash.calc('dayx', {
   }
 });
 
+// lead (08/12/2026): dong lead cua thang trung voi ky dang xem (thang nhan data trong so lead cua Sales)
+dash.calc('lsel', {
+  inputs: ['selm', 'leadm'],
+  title: 'Lead của tháng đang xem',
+  description: 'Chuyển đổi, nguồn, lý do không chốt và tiến độ chăm sóc của lead nhận trong tháng trùng với kỳ đang xem.',
+  fn: (selm, leadm) => {
+    const m = selm[0], r = m ? leadm.find((x) => x.month === m.month) : null;
+    return r ? [r] : [];
+  }
+});
+
 // ---------- helpers
 window.kp = (function () {
   const C = {g: '#BA3638', gd: '#8E2728', ink: '#1F2937', slate: '#6C757D', hair: '#E6E8EE', grid: 'rgba(50,60,95,.07)', tint: 'rgba(50,60,95,.08)', band: 'rgba(50,60,95,.07)',
@@ -156,6 +167,18 @@ dash.onData(() => {
     if (el.dataset.show === 'short') el.hidden = met;
     else if (el.dataset.show === 'met') el.hidden = !met;
   });
+  const ls = kp.rows('lsel'), l = ls && ls[0], lo = kp.rows('leadopen'), o = lo && lo[0];
+  if (ls) {
+    all('[data-show="lead"]', (el) => { el.hidden = !l; });
+    all('[data-show="nolead"]', (el) => { el.hidden = !!l; });
+    all('[data-show="lcmp"]', (el) => { el.hidden = !(l && l.cmp_conv != null); });
+    all('[data-show="lnocmp"]', (el) => { el.hidden = !(l && l.cmp_conv == null && l.ytd_conv != null); });
+    all('[data-show="lnoytd"]', (el) => { el.hidden = !(l && l.ytd_conv == null); });
+    all('[data-show="lfail"]', (el) => { el.hidden = !(l && l.fail_pct > 0 && l.why_none != null); });
+    all('[data-show="lopen"]', (el) => { el.hidden = !(o && o.any); });
+    all('[data-show="lnoopen"]', (el) => { el.hidden = !!(o && o.any); });
+    all('[data-show="learlier"]', (el) => { el.hidden = !(o && o.earlier > 0); });
+  }
   const dx = kp.rows('dayx');
   if (dx) {
     const d0 = dx[0];
@@ -523,4 +546,92 @@ dash.draw('avg', (el) => {
   kp.xLabels(svg, rows.map((r) => ({k: r.month, label: r.short})), x, H - 4, on);
   const sr = rows.find((r) => r.month === on) || rows[rows.length - 1];
   svg.attr('aria-label', `Bình quân mỗi học viên mới theo kỳ, từ ${rows[0].label} đến ${rows[rows.length - 1].label}; kỳ ${sr.label}: ${kp.fmt(sr.avg_m, 2)} triệu đồng.`);
+});
+
+// ---------- lead (08/12/2026): thanh ngang cho nguon lead, ly do khong chot, tuoi lead dang mo
+// data-list: src (ty trong + chuyen doi cua nguon), why (ty trong nhom ly do), age (ty trong lead dang mo theo so ngay)
+dash.draw('lbars', {
+  mount: () => ({key: ''}),
+  update: (el, st) => {
+    const r = (kp.rows(el.dataset.source) || [])[0], kind = el.dataset.list;
+    const list = r ? (r[kind] || []).filter((x) => kind !== 'src' || x.share > 0) : [];
+    if (!r || !list.length) {
+      st.key = '';
+      el.replaceChildren();
+      el.textContent = !r ? '—' : kind === 'why' ? 'Tháng này chưa có lead không chốt.' : kind === 'age' ? 'Không còn lead nào đang chăm sóc.' : 'Chưa có số liệu.';
+      return;
+    }
+    const key = list.map((x) => x.k).join(',');
+    if (key !== st.key) {
+      st.key = key;
+      el.replaceChildren();
+      st.rows = list.map((x) => {
+        const row = document.createElement('div');
+        row.className = 'eo-br' + (x.k === 'UNK' || x.k === 'none' ? ' muted' : '') + (kind === 'age' && (x.k === 'd30' || x.k === 'old') ? ' warn' : '');
+        row.innerHTML = '<span class="eo-br-n"></span><span class="eo-br-t"><i></i></span><span class="eo-br-v"></span>';
+        row.querySelector('.eo-br-n').textContent = x.name;
+        el.appendChild(row);
+        return row;
+      });
+      st.rows.forEach((row) => { row.querySelector('i').style.width = '0%'; });
+    }
+    const paint = () => list.forEach((x, i) => {
+      const row = st.rows[i], v = row.querySelector('.eo-br-v');
+      row.querySelector('i').style.width = Math.max(0, Math.min(100, x.share || 0)) + '%';
+      v.textContent = kp.fmt(x.share, 0) + '%';
+      if (kind === 'src') {
+        const s = document.createElement('small');
+        s.textContent = x.conv == null ? 'chuyển đổi —' : 'chuyển đổi ' + kp.fmt(x.conv, 0) + '%';
+        v.appendChild(s);
+      }
+      row.setAttribute('aria-label', x.name + ': ' + kp.fmt(x.share, 0) + '%' + (kind === 'src' && x.conv != null ? ', chuyển đổi ' + kp.fmt(x.conv, 0) + '%' : ''));
+    });
+    if (kp.still()) paint(); else requestAnimationFrame(paint);
+  }
+});
+
+// ket qua cua lead trong thang: da dang ky / dang cham soc / khong chot, mot thanh xep chong
+dash.draw('lcare', {
+  mount: (el) => {
+    el.innerHTML = '<div class="eo-stack" role="img"><i class="won"></i><i class="open"></i><i class="fail"></i></div>';
+    return {bar: el.firstChild};
+  },
+  update: (el, st) => {
+    const r = (kp.rows('lsel') || [])[0], seg = st.bar.querySelectorAll('i');
+    const v = r ? [r.won_pct || 0, r.open_pct || 0, r.fail_pct || 0] : [0, 0, 0], tot = v[0] + v[1] + v[2] || 1;
+    seg.forEach((s, i) => { s.style.width = (v[i] / tot * 100) + '%'; });
+    st.bar.setAttribute('aria-label', r ? `Lead tháng ${r.label}: đã đăng ký ${v[0]}%, đang chăm sóc ${v[1]}%, không chốt ${v[2]}%.` : 'Chưa có số liệu lead');
+  }
+});
+
+// chuyen doi lead theo thang (cac thang co tren thanh Chon ky), thang dang xem to dam; cham mot cot de chon ky do
+dash.draw('lconv', (el) => {
+  if (!kp.ready(el, 'leadm')) return;
+  const keys = (kp.rows('months') || []).map((r) => r.month);
+  const rows = kp.rows('leadm').filter((r) => keys.indexOf(r.month) >= 0 && r.conv != null), on = kp.selMonth();
+  el.replaceChildren();
+  if (!rows.length) { el.textContent = 'Chưa có số liệu lead.'; return; }
+  const W = Math.max(240, el.clientWidth), H = 170, mb = 22, mt = 22;
+  const y = d3.scaleLinear([0, Math.max(100, d3.max(rows, (r) => r.conv)) * 1.08], [H - mb, mt]);
+  const x = d3.scalePoint(rows.map((r) => r.month), [10, W - 10]).padding(0.5);
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img');
+  if (on && rows.some((r) => r.month === on)) svg.append('rect').attr('class', 'eo-band').attr('x', x(on) - x.step() / 2).attr('y', 4).attr('width', x.step()).attr('height', H - mb - 2).attr('rx', 8).style('fill', kp.C.band);
+  svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y(0)).attr('y2', y(0)).style('stroke', kp.C.hair);
+  const t = kp.tip(el);
+  rows.forEach((r) => {
+    const cx = x(r.month), cy = y(r.conv), sel = r.month === on, open = !r.final;
+    svg.append('line').attr('x1', cx).attr('x2', cx).attr('y1', y(0)).attr('y2', cy).style('stroke', kp.C.d).style('stroke-width', sel ? 3 : 2).style('stroke-opacity', sel ? 1 : 0.4);
+    svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', sel ? 6 : 4).style('fill', open ? '#fff' : kp.C.d).style('fill-opacity', open || sel ? 1 : 0.5).style('stroke', kp.C.d).style('stroke-width', 2).style('stroke-opacity', sel ? 1 : 0.5);
+    if (sel || x.step() >= 34) svg.append('text').attr('class', sel ? 'eo-strong' : null).attr('x', cx).attr('y', cy - 11).attr('text-anchor', 'middle').text(kp.fmt(r.conv, 0) + '%');
+    svg.append('rect').attr('x', cx - x.step() / 2).attr('y', 0).attr('width', x.step()).attr('height', H - mb).style('fill', 'transparent').style('cursor', 'pointer')
+      .on('pointermove pointerdown', (ev) => {
+        const [px, py] = d3.pointer(ev, el);
+        t.show([`Lead tháng ${r.label} · ${r.state.toLowerCase()}`, `Chuyển đổi ${kp.fmt(r.conv, 0)}%`].concat(r.open_pct ? [`Đang chăm sóc ${kp.fmt(r.open_pct, 0)}%`] : []), px, py);
+      })
+      .on('pointerleave', () => t.hide())
+      .on('click', () => kp.pick(r.month));
+  });
+  kp.xLabels(svg, rows.map((r) => ({k: r.month, label: r.short})), x, H - 4, on);
+  const sr = rows.find((r) => r.month === on) || rows[rows.length - 1];
+  svg.attr('aria-label', `Chuyển đổi lead theo tháng, từ ${rows[0].label} đến ${rows[rows.length - 1].label}; tháng ${sr.label}: ${kp.fmt(sr.conv, 0)}%.`);
 });
