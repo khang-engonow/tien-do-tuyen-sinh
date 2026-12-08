@@ -8,6 +8,7 @@ Trang theo dõi tiến độ KPI tuyển sinh cho các phòng ban của Engonow.
 - `data/daily.json`: doanh thu mới cộng dồn theo ngày của từng kỳ, tính bằng % mục tiêu.
 - `data/leads.json`: chuyển đổi lead, nguồn lead, nhóm lý do không chốt và tiến độ chăm sóc theo tháng, chỉ có tỷ lệ % và số ngày (từ 08/12/2026).
 - `tools/`: ba script mà tác vụ định kỳ chạy để tạo các file trong `data/` (`kpi_progress.py`, `publish_data.py`, `leads_progress.py`). Script tự chặn khi có số lớn, dấu hiệu lộ số tuyệt đối.
+- `tools/report_pdf.py` (từ 08/12/2026): dựng báo cáo một trang A4 (PDF và PNG) cùng tin nhắn Zalo ngắn từ `data/kpi.json` và `data/leads.json` để gửi kèm mỗi lần cập nhật. Không ghi vào repo; tự kiểm tra 1 trang, font, bảng màu, chữ chồng nhau và con số bị chặn. Font trong `tools/report_fonts/` là Be Vietnam Pro và Lora (giấy phép SIL Open Font License).
 
 Dữ liệu được cập nhật định kỳ từ sheet KPI nội bộ của Khối Vận hành. Không sửa tay các file trong `data/`.
 
