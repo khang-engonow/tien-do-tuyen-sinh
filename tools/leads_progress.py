@@ -10,6 +10,7 @@
 #   KEEP khoi thang cuoi cua so lead; cac khoi cu hon lay tu file trang thai. Ket qua bang dung lan doc du.
 #   File trang thai co so dong => KHONG duoc nam trong repo cong khai (script tu chan).
 #   --plan : in vung can doc lan nay. {"mode": "tail"|"full", "ranges": [...]}.
+#   Dong "CHU Y": cac khoi thang doi vi tri so voi lan truoc (thuong do chep thieu hang rong).
 #   Ma thoat 5 ("CAN DOC DU"): vung doc khong khop con tro => doc lai du (K2:M, O2:O) va chay khong kem --state.
 import argparse, json, math, os, re, sys, unicodedata
 from collections import Counter
@@ -315,6 +316,7 @@ def main():
                    "full_at": state["full_at"] if tail else today.isoformat(),
                    "start_row": rows_at[cut], "start_month": "%04d-%02d" % (yrs[cut], mon[cut]),
                    "fp": str(bl[cut][0].get(K, "")).strip(), "first_block": fb, "frozen_blocks": nb - (len(bl) - cut),
+                   "tail_rows": rows_at[cut:],
                    "frozen": [[x["key"][0], x["key"][1], x["date"].isoformat() if x["date"] else None, x["st"], x["src"], x["why"]]
                               for x in nfz]},
                   open(a.state_out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -322,6 +324,11 @@ def main():
     last = months[-2:] if len(months) > 1 else months
     print(json.dumps({"months": [{k2: m[k2] for k2 in ("month", "state", "conv", "conv_closed", "open_pct", "ytd_conv", "oldest")} for m in last],
                       "open": out["open"], "blocks": nb, "first_block": fb, "mode": "tail" if tail else "full"}, ensure_ascii=False, indent=1))
+    # cac khoi da thay lan truoc phai con bat dau o dung dong cu; lech thuong do chep thieu hang rong [] khi ghi file
+    prev = (state.get("tail_rows") or []) if tail else []
+    if rows_at[:len(prev)] != prev:
+        print("CHU Y: vi tri cac khoi thang trong vung doc khac lan truoc. So lai lead_km.json va lead_o.json voi ket qua "
+              "get_values (du tung hang rong []); neu file da dung thi so lead vua duoc them/bot dong o thang cu.")
 
 
 if __name__ == "__main__":
