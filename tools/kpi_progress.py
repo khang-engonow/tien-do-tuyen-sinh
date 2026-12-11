@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
-# kpi_progress.py v2 - Tien do KPI tuyen sinh (HEO) cho trang chia se nhieu phong ban.
+# kpi_progress.py v3 - Tien do KPI tuyen sinh (HEO) cho trang chia se nhieu phong ban.
 # Ky KPI: tu ngay 06 den het ngay 05 thang sau.
 # Chi xuat ty le %, khong xuat so tien, so hoc vien hay muc tieu tuyet doi.
 # Con so tien duy nhat duoc xuat: binh quan thu moi hoc vien moi (trieu dong).
 # Dau ra 1 (--out): file cho trang: months (moi ky + trung binh den ky do), kpi (3 chi so moi ky), meta.
 # Dau ra 2 (--daily-out): duong doanh thu moi cong don theo ngay cua cac ky co --sales, de ghi vao kho data/kpi/daily.
-import argparse, json, math, re
+# v3 (11/12/2026): file HEO doi ten tab tu 09/12/2026.
+#   --kpi: tab 'KPI HEO <nam>' bo cuc moi, doc A7:N21 (dong tieu de "Thang"; khong doc cot O tro di vi la thuong, luong).
+#   --kpi-legacy TRAI PHAI: tab 'KPI HEO 2025' bo cuc cu (dong 1 la tieu de), doc hai vung B1:G16 va J1:L16 de bo qua
+#     cot Bonus Rate (H), AC Collection (I), shortage (M) va Base Salary (N).
+#   --prev: data/kpi.json dang dang tren trang. Tai tuc = "Ty le thu hoc phi (Collection Rate)"; ky da chot ma cot nay
+#     trong thi giu % tai tuc da dang (CEO chot 11/12/2026).
+import argparse, json, math, re, unicodedata
 from datetime import date, datetime, timedelta
+from itertools import zip_longest
 
 REENROLL_TARGET = 95.0   # sheet KPI: "Tuition >= 95%" (tai tuc)
 SALES_TARGET = 100.0
@@ -44,13 +51,21 @@ def pct(s):
 
 
 def month_of(label):
+    s = str(label if label is not None else "").strip()
     for f in ("%b %Y", "%B %Y"):
         try:
-            d = datetime.strptime(str(label).strip(), f)
+            d = datetime.strptime(s, f)
             return (d.year, d.month)
         except ValueError:
             pass
+    m = re.match(r"^(\d{1,2})/(\d{4})$", s)  # bo cuc moi: "02/2026"
+    if m and 1 <= int(m.group(1)) <= 12:
+        return (int(m.group(2)), int(m.group(1)))
     return None
+
+
+def norm(s):
+    return unicodedata.normalize("NFC", str(s if s is not None else "")).strip().lower()
 
 
 def parse_day(s):
@@ -63,32 +78,85 @@ def parse_day(s):
     return None
 
 
-def load_kpi(paths):
+# Ten cot theo bo cuc: (ten, khop dung). Khop dung=False: tieu de bat dau bang ten.
+LAYOUT_NEW = dict(month=("tháng", True), ns=("hv mới", True), tgt=("target hv", True),
+                  coll=("doanh thu tuyển mới", False), tcoll=("target doanh thu", False),
+                  re=("tỷ lệ thu học phí", False))
+LAYOUT_OLD = dict(ns=("number of new student", True), tgt=("target", True),
+                  coll=("actual collection", False), tcoll=("target collection", True),
+                  re=("re-enroll rate", True))
+
+
+def load_values(p):
+    vals = json.load(open(p, encoding="utf-8")).get("values")
+    if not isinstance(vals, list) or not vals:
+        raise SystemExit("Khong thay dong tieu de trong %s (file rong)" % p)
+    return vals
+
+
+def read_table(vals, layout, src, rows):
+    # Dong tieu de: dong dau tien co du moi ten cot cua bo cuc.
+    names = [n for n, _ in layout.values()]
+    hi = None
+    for i, r in enumerate(vals[:10]):
+        hs = [norm(h) for h in (r or [])]
+        if all(any((h == n) if ex else h.startswith(n) for h in hs) for n, ex in layout.values()):
+            hi = i
+            break
+    if hi is None:
+        hs = [norm(h) for h in (vals[0] or [])]
+        miss = [n for n, ex in layout.values() if not any((h == n) if ex else h.startswith(n) for h in hs)]
+        raise SystemExit("Khong thay cot '%s' trong %s" % ("', '".join(miss or names), src))
+    head = [norm(h) for h in vals[hi]]
+
+    def col(name, exact):
+        for i, h in enumerate(head):
+            if (h == name) if exact else h.startswith(name):
+                return i
+
+    ci = {k: col(n, ex) for k, (n, ex) in layout.items()}
+    mcol = ci.pop("month", 0)
+    for r in vals[hi + 1:]:
+        ym = month_of(r[mcol]) if r and mcol < len(r) else None
+        if not ym:
+            continue
+        g = lambda k: r[ci[k]] if ci[k] < len(r) else ""
+        new = dict(ns=num(g("ns")), tgt=num(g("tgt")), coll=num(g("coll")),
+                   tcoll=num(g("tcoll")), re=pct(g("re")), re_prev=False)
+        # Cung mot thang co o hai tab nam: giu dong da co so lieu.
+        if ym not in rows or new["ns"] is not None or new["coll"] is not None:
+            rows[ym] = new
+
+
+def load_kpi(paths, legacy=None):
     rows = {}
+    if legacy:
+        # Tab cu (KPI HEO 2025): ghep theo hang hai vung B1:G16 va J1:L16 (cung bat dau tu dong 1).
+        left, right = load_values(legacy[0]), load_values(legacy[1])
+        width = max(len(r or []) for r in left)
+        joined = [list(a or []) + [""] * (width - len(a or [])) + list(b or [])
+                  for a, b in zip_longest(left, right, fillvalue=[])]
+        read_table(joined, LAYOUT_OLD, "%s + %s" % tuple(legacy), rows)
     for p in paths:
-        vals = json.load(open(p, encoding="utf-8"))["values"]
-        head = [str(h).strip().lower() for h in vals[0]]
-
-        def col(name, exact=True):
-            for i, h in enumerate(head):
-                if (h == name) if exact else h.startswith(name):
-                    return i
-            raise SystemExit("Khong thay cot '%s' trong %s" % (name, p))
-
-        ci = dict(ns=col("number of new student"), tgt=col("target"),
-                  coll=col("actual collection", False), tcoll=col("target collection"),
-                  re=col("re-enroll rate"))
-        for r in vals[1:]:
-            ym = month_of(r[0]) if r else None
-            if not ym:
-                continue
-            g = lambda k: r[ci[k]] if ci[k] < len(r) else ""
-            new = dict(ns=num(g("ns")), tgt=num(g("tgt")), coll=num(g("coll")),
-                       tcoll=num(g("tcoll")), re=pct(g("re")))
-            # Cung mot thang co o hai tab nam: giu dong da co so lieu.
-            if ym not in rows or new["ns"] is not None or new["coll"] is not None:
-                rows[ym] = new
+        read_table(load_values(p), LAYOUT_NEW, p, rows)
     return rows
+
+
+def carry_reenroll(kpi, prev_path, ym):
+    # Ky da chot ma cot ty le thu hoc phi trong: giu % tai tuc da dang tren trang (data/kpi.json).
+    try:
+        prev = json.load(open(prev_path, encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise SystemExit("Khong doc duoc --prev %s: %s" % (prev_path, e))
+    old = {m["month"]: m["reenroll"] for m in prev.get("months", [])
+           if not m.get("running") and isinstance(m.get("reenroll"), (int, float)) and not isinstance(m.get("reenroll"), bool)}
+    done = []
+    for k, row in kpi.items():
+        key = "%04d-%02d" % k
+        if k < ym and row["re"] is None and has_data(row) and key in old:
+            row["re"], row["re_prev"] = float(old[key]), True
+            done.append(key)
+    return sorted(done)
 
 
 def cycle_of(ym):
@@ -136,7 +204,9 @@ def label(ym):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--kpi", nargs="+", required=True)
+    ap.add_argument("--kpi", nargs="+", required=True, help="tab 'KPI HEO <nam>' bo cuc moi, vung A7:N21")
+    ap.add_argument("--kpi-legacy", nargs=2, metavar=("B1_G16", "J1_L16"), help="tab 'KPI HEO 2025' bo cuc cu")
+    ap.add_argument("--prev", required=True, help="data/kpi.json dang tren trang (giu tai tuc ky cu)")
     ap.add_argument("--sales", nargs=3, action="append", default=[], metavar=("YYYY-MM", "DATES", "AMOUNTS"))
     ap.add_argument("--today", required=True)
     ap.add_argument("--out", required=True)
@@ -145,9 +215,10 @@ def main():
 
     today = date.fromisoformat(a.today)
     ym = cycle_for(today)
-    kpi = load_kpi(a.kpi)
+    kpi = load_kpi(a.kpi, a.kpi_legacy)
     if ym not in kpi:
-        raise SystemExit("Khong thay dong %s trong sheet KPI" % cycle_of(ym)[0].strftime("%b %Y"))
+        raise SystemExit("Khong thay dong %s trong sheet KPI" % cycle_of(ym)[0].strftime("%m/%Y"))
+    carried = carry_reenroll(kpi, a.prev, ym)
 
     months = [k for k in sorted(kpi) if k <= ym and (has_data(kpi[k]) or k == ym)][-12:]
     vals = {k: values_of(kpi[k]) for k in months}
@@ -255,7 +326,8 @@ def main():
         "months": month_rows, "kpi": kpi_rows,
         "meta": [
             {"label": "kpi_progress.py", "value": open(__file__, encoding="utf-8").read(), "type": "code", "lang": "python"},
-            {"label": "Đầu vào", "value": "Sheet nội bộ của Vận hành (HEO): tab KPI TRACKING (tháng, học viên mới, mục tiêu, thực thu, mục tiêu thu, tỷ lệ tái tục) và tab NEW SALES TRACKING từng tháng (ngày, số thu)."},
+            {"label": "Đầu vào", "value": "Sheet nội bộ của Vận hành (HEO): tab KPI HEO theo năm (tháng, HV mới, target HV, doanh thu tuyển mới đã trừ kênh AC, target doanh thu, tỷ lệ thu học phí) và tab NEW SALES yyyy-mm từng tháng (ngày, số thu). Tái tục = tỷ lệ thu học phí; kỳ đã chốt mà sheet để trống thì giữ % đã đăng."},
+            {"label": "Tái tục giữ từ trang", "value": ", ".join(carried) or "không"},
             {"label": "Che số", "value": "File chỉ chứa tỷ lệ %. Không có số tiền, số học viên hay mục tiêu tuyệt đối; con số tiền duy nhất là bình quân thu mỗi học viên mới."},
             {"label": "Ngày tính", "value": today.isoformat()},
         ],
@@ -274,6 +346,7 @@ def main():
     json.dump(daily, open(a.daily_out, "w", encoding="utf-8"), ensure_ascii=False)
     cur = [r for r in month_rows if r["running"]]
     print(json.dumps({"current": cur, "kpi": [r for r in kpi_rows if r["month"] == "%04d-%02d" % ym],
+                      "reenroll_from_prev": carried,
                       "daily": [(d["month"], d["days"], d["sales"][-1] if d["sales"] else None) for d in daily]}, ensure_ascii=False, indent=1))
 
 
