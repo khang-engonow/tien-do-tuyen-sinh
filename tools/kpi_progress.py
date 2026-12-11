@@ -11,6 +11,7 @@
 #     cot Bonus Rate (H), AC Collection (I), shortage (M) va Base Salary (N).
 #   --prev: data/kpi.json dang dang tren trang. Tai tuc = "Ty le thu hoc phi (Collection Rate)"; ky da chot ma cot nay
 #     trong thi giu % tai tuc da dang (CEO chot 11/12/2026).
+#   Du phong cuoi ky cua Tai tuc trong ky dang chay toi da 100% (PROJ_CAP); so sanh voi trung binh dung muc da gioi han.
 import argparse, json, math, re, unicodedata
 from datetime import date, datetime, timedelta
 from itertools import zip_longest
@@ -23,6 +24,8 @@ DAILY_SKIP = {"2026-02"}
 KEYS = ["reenroll", "newsales", "newstudents"]
 LABELS = {"reenroll": "Tái tục", "newsales": "Doanh thu mới", "newstudents": "Học viên mới"}
 TARGETS = {"reenroll": REENROLL_TARGET, "newsales": SALES_TARGET, "newstudents": STUDENTS_TARGET}
+# Tai tuc la ty le thu hoc phi, khong vuot 100%: muc "cuoi ky neu giu toc do" cua ky dang chay toi da 100 (CEO chot 11/12/2026).
+PROJ_CAP = {"reenroll": 100.0}
 
 
 def r0(x):
@@ -259,6 +262,8 @@ def main():
                     st = ("Chậm nhịp", "bad")
                 gap = max(t - x, 0.0)
                 p = (x / frac if el >= 3 else None) if running else x
+                if running and p is not None and key in PROJ_CAP:
+                    p = min(p, PROJ_CAP[key])
                 proj[key] = p
                 row.update(gap=r0(gap), surplus=r0(max(x - t, 0.0)),
                            need_per_day=(r1(gap / left) if left > 0 and gap > 0 else 0) if running else None,
