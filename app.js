@@ -499,8 +499,13 @@ dash.draw('history', (el) => {
       .style('fill', (r) => (r.running ? '#fff' : kp.C.d)).style('stroke', kp.C.d).style('stroke-width', 2);
     const sr = rows.find((r) => r.month === on);
     if (sr && sr[s.k] != null) {
-      const ly = y(sr[s.k]), clash = Math.abs(ly - y(s.t)) < 12;
-      g.append('text').attr('class', 'eo-strong').attr('x', Math.max(lw + 20, Math.min(x(sr.month), W - vw - 10))).attr('y', ly).attr('dy', clash || ly < top + 14 ? '1.35em' : '-0.75em').attr('text-anchor', 'middle').text(sr[s.k] + '%');
+      // Nhan so cua ky dang xem: thu tren diem, duoi diem, roi tren/duoi vach muc tieu. Nhan phai nam gon trong dong cua chi so
+      // (khong cham duong ke giua hai dong hay hang ten thang), khong de len vach muc tieu va khong de len ten chi so o goc trai.
+      const ly = y(sr[s.k]), ty = y(s.t), lx = Math.max(lw + 20, Math.min(x(sr.month), W - vw - 10)), half = 7;
+      const lo = narrow && lx < 90 ? 28 : half + 2, hi = rh - half - 3;
+      const fits = (c) => c >= lo && c <= hi && Math.abs(c - ty) >= half + 3;
+      const cy = [ly - 13, ly + 14, ty - 13, ty + 14].find(fits);
+      g.append('text').attr('class', 'eo-strong').attr('x', lx).attr('y', cy != null ? cy : Math.max(lo, Math.min(hi, ly - 13))).attr('dy', '0.35em').attr('text-anchor', 'middle').text(sr[s.k] + '%');
     }
   });
   kp.xLabels(svg, rows.map((r) => ({k: r.month, label: r.short})), x, H - 4, on);

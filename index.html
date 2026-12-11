@@ -62,7 +62,7 @@ body{margin:0;-webkit-font-smoothing:antialiased}
 .eo-ms button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .eo-ms button.run::after{content:"";position:absolute;top:7px;right:6px;width:5px;height:5px;border-radius:50%;background:var(--navy-2)}
 .eo-ms button.run[aria-pressed="true"]::after{background:#fff}
-.eo-ms .yr{position:relative;z-index:1;flex:0 0 auto;font-size:10.5px;font-weight:700;letter-spacing:.14em;padding:0 6px 0 10px;color:var(--slate)}
+.eo-ms .yr{position:relative;z-index:1;flex:0 0 auto;font-size:10.5px;font-weight:700;letter-spacing:.14em;padding:0 6px 0 10px;color:var(--navy-2)}
 .eo-kicker{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--slate)}
 .eo-h1{margin-top:6px;font-size:clamp(26px,4.4vw,36px);line-height:1.2;letter-spacing:.005em}
 .eo-lead{margin:10px 0 0;font-size:15px;line-height:1.65;max-width:64ch;color:#3A4352}
@@ -109,8 +109,8 @@ body{margin:0;-webkit-font-smoothing:antialiased}
 .eo-yt dt{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);line-height:1.3}
 .eo-yt dd{margin:8px 0 0;font-weight:700;font-size:30px;line-height:1;color:var(--navy)}
 .eo-yt dd small{font-size:13px;font-weight:600;color:var(--slate)}
-.eo-yt p{margin:10px 0 0;font-size:12px;line-height:1.4;color:var(--slate)}
-.eo-yt p b{color:var(--ink)}
+.eo-yt .eo-yt-n{margin:10px 0 0;font-size:12px;font-weight:400;line-height:1.4;color:var(--slate)}
+.eo-yt .eo-yt-n b{color:var(--ink)}
 .eo-needs{margin-top:8px}
 .eo-need{padding:16px 0 4px;border-top:1px solid var(--hair)}
 .eo-need:first-child{border-top:0}
@@ -244,10 +244,10 @@ body{margin:0;-webkit-font-smoothing:antialiased}
     <p class="eo-def" data-show="ytd">Trung bình các kỳ đã chốt từ <b data-draw="f" data-source="selm" data-field="ytd_from" data-row="0">—</b> đến <b data-draw="f" data-source="selm" data-field="ytd_to" data-row="0">—</b> (<b data-draw="f" data-source="selm" data-field="ytd_n" data-row="0">—</b> kỳ).<span data-show="cmp"> Dòng dưới mỗi ô so <span data-draw="f" data-source="selm" data-field="cmp_basis" data-row="0">—</span> của kỳ đang xem với trung bình các kỳ trước nó (<span data-draw="f" data-source="selm" data-field="prior_n" data-row="0">—</span> kỳ).</span></p>
     <p class="eo-def" data-show="noytd" hidden>Chưa có kỳ nào đã chốt trước kỳ này trong năm.</p>
     <dl class="eo-ytd">
-      <div class="eo-yt"><dt>Tái tục</dt><dd><span data-draw="num" data-source="selm" data-field="ytd_reenroll" data-row="0">—</span><small>%</small></dd><p data-show="cmp">Kỳ đang xem: <b data-draw="sign" data-source="selm" data-field="cmp_reenroll" data-row="0">—</b> điểm</p></div>
-      <div class="eo-yt"><dt>Doanh thu mới</dt><dd><span data-draw="num" data-source="selm" data-field="ytd_newsales" data-row="0">—</span><small>%</small></dd><p data-show="cmp">Kỳ đang xem: <b data-draw="sign" data-source="selm" data-field="cmp_newsales" data-row="0">—</b> điểm</p></div>
-      <div class="eo-yt"><dt>Học viên mới</dt><dd><span data-draw="num" data-source="selm" data-field="ytd_newstudents" data-row="0">—</span><small>%</small></dd><p data-show="cmp">Kỳ đang xem: <b data-draw="sign" data-source="selm" data-field="cmp_newstudents" data-row="0">—</b> điểm</p></div>
-      <div class="eo-yt"><dt>Bình quân mỗi học viên mới</dt><dd><span data-draw="num" data-fmt="2" data-source="selm" data-field="ytd_avg_m" data-row="0">—</span><small> tr ₫</small></dd><p>Kỳ đang xem: <b data-draw="f" data-fmt="2" data-source="selm" data-field="avg_m" data-row="0">—</b> tr ₫</p></div>
+      <div class="eo-yt"><dt>Tái tục</dt><dd><span data-draw="num" data-source="selm" data-field="ytd_reenroll" data-row="0">—</span><small>%</small></dd><dd class="eo-yt-n" data-show="cmp">Kỳ đang xem: <b data-draw="sign" data-source="selm" data-field="cmp_reenroll" data-row="0">—</b> điểm</dd></div>
+      <div class="eo-yt"><dt>Doanh thu mới</dt><dd><span data-draw="num" data-source="selm" data-field="ytd_newsales" data-row="0">—</span><small>%</small></dd><dd class="eo-yt-n" data-show="cmp">Kỳ đang xem: <b data-draw="sign" data-source="selm" data-field="cmp_newsales" data-row="0">—</b> điểm</dd></div>
+      <div class="eo-yt"><dt>Học viên mới</dt><dd><span data-draw="num" data-source="selm" data-field="ytd_newstudents" data-row="0">—</span><small>%</small></dd><dd class="eo-yt-n" data-show="cmp">Kỳ đang xem: <b data-draw="sign" data-source="selm" data-field="cmp_newstudents" data-row="0">—</b> điểm</dd></div>
+      <div class="eo-yt"><dt>Bình quân mỗi học viên mới</dt><dd><span data-draw="num" data-fmt="2" data-source="selm" data-field="ytd_avg_m" data-row="0">—</span><small> tr ₫</small></dd><dd class="eo-yt-n">Kỳ đang xem: <b data-draw="f" data-fmt="2" data-source="selm" data-field="avg_m" data-row="0">—</b> tr ₫</dd></div>
     </dl>
   </section>
 
@@ -300,10 +300,10 @@ body{margin:0;-webkit-font-smoothing:antialiased}
     <p class="eo-def" data-show="lead">Lead nhận trong tháng <b data-draw="f" data-source="lsel" data-field="label" data-row="0">—</b> theo sổ lead của Sales (<span data-draw="f" data-fmt="lc" data-source="lsel" data-field="state" data-row="0">—</span>). Chuyển đổi = lead đã đăng ký học ÷ tổng lead nhận trong tháng. Chạm một cột để xem tháng đó.</p>
     <p class="eo-def" data-show="nolead" hidden>Chưa có số liệu lead cho tháng này.</p>
     <dl class="eo-ytd" data-show="lead">
-      <div class="eo-yt"><dt>Chuyển đổi</dt><dd><span data-draw="num" data-source="lsel" data-field="conv" data-row="0">—</span><small>%</small></dd><p>Trên lead đã có kết quả: <b data-draw="f" data-source="lsel" data-field="conv_closed" data-row="0">—</b>%</p></div>
-      <div class="eo-yt"><dt>Đang chăm sóc</dt><dd><span data-draw="num" data-source="lsel" data-field="open_pct" data-row="0">—</span><small>%</small></dd><p>lead của tháng chưa có kết quả</p></div>
-      <div class="eo-yt"><dt>Không chốt</dt><dd><span data-draw="num" data-source="lsel" data-field="fail_pct" data-row="0">—</span><small>%</small></dd><p data-show="lfail"><b data-draw="f" data-source="lsel" data-field="why_none" data-row="0">—</b>% trong số này không ghi lý do</p></div>
-      <div class="eo-yt"><dt>TB các tháng trước trong năm</dt><dd><span data-draw="num" data-source="lsel" data-field="ytd_conv" data-row="0">—</span><small>%</small></dd><p data-show="lcmp">Tháng đang xem: <b data-draw="sign" data-source="lsel" data-field="cmp_conv" data-row="0">—</b> điểm</p><p data-show="lnocmp" hidden>Tháng chưa hết, chưa so</p><p data-show="lnoytd" hidden>Chưa có tháng trước trong năm</p></div>
+      <div class="eo-yt"><dt>Chuyển đổi</dt><dd><span data-draw="num" data-source="lsel" data-field="conv" data-row="0">—</span><small>%</small></dd><dd class="eo-yt-n">Trên lead đã có kết quả: <b data-draw="f" data-source="lsel" data-field="conv_closed" data-row="0">—</b>%</dd></div>
+      <div class="eo-yt"><dt>Đang chăm sóc</dt><dd><span data-draw="num" data-source="lsel" data-field="open_pct" data-row="0">—</span><small>%</small></dd><dd class="eo-yt-n">lead của tháng chưa có kết quả</dd></div>
+      <div class="eo-yt"><dt>Không chốt</dt><dd><span data-draw="num" data-source="lsel" data-field="fail_pct" data-row="0">—</span><small>%</small></dd><dd class="eo-yt-n" data-show="lfail"><b data-draw="f" data-source="lsel" data-field="why_none" data-row="0">—</b>% trong số này không ghi lý do</dd></div>
+      <div class="eo-yt"><dt>TB các tháng trước trong năm</dt><dd><span data-draw="num" data-source="lsel" data-field="ytd_conv" data-row="0">—</span><small>%</small></dd><dd class="eo-yt-n" data-show="lcmp">Tháng đang xem: <b data-draw="sign" data-source="lsel" data-field="cmp_conv" data-row="0">—</b> điểm</dd><dd class="eo-yt-n" data-show="lnocmp" hidden>Tháng chưa hết, chưa so</dd><dd class="eo-yt-n" data-show="lnoytd" hidden>Chưa có tháng trước trong năm</dd></div>
     </dl>
     <div class="eo-chart eo-chart-sm" data-draw="lconv" data-source="leadm"></div>
   </section>
@@ -378,9 +378,11 @@ body{margin:0;-webkit-font-smoothing:antialiased}
     <details id="cach-tinh">
       <summary>Nguồn và cách tính</summary>
       <ul>
-        <li>Kỳ KPI chạy từ ngày 06 đến hết ngày 05 tháng sau. Số liệu lấy định kỳ từ sheet KPI của Vận hành; ngày cập nhật ghi ở cuối trang.</li>
+        <li>Kỳ KPI chạy từ ngày 06 đến hết ngày 05 tháng sau. Số liệu lấy định kỳ từ sheet KPI của Vận hành (tab KPI HEO theo năm và tab NEW SALES từng tháng); ngày cập nhật ghi ở cuối trang. Sheet đổi giữa hai lần cập nhật thì trang hiện số mới ở lần cập nhật sau.</li>
+        <li>Doanh thu mới = doanh thu tuyển mới (đã trừ kênh AC) ÷ target doanh thu của kỳ. Học viên mới = số học viên mới ÷ target học viên của kỳ.</li>
+        <li>Tái tục = tỷ lệ thu học phí (Collection Rate) trong tab KPI HEO, áp dụng từ kỳ T11/2026. Các kỳ T1–T10/2026 giữ % tái tục đã đăng trước đó, lấy theo cột Re-enroll Rate của sheet KPI cũ, vì sheet mới để trống các kỳ này. Ngưỡng tái tục là 95%.</li>
         <li>Nhịp cần có hôm nay = mục tiêu × số ngày đã qua ÷ số ngày của kỳ, tức giả định kết quả rải đều theo ngày. Với tái tục, nếu học phí thường đóng dồn vào một thời điểm thì nhịp chỉ để tham khảo.</li>
-        <li>Cuối kỳ nếu giữ tốc độ = % đã đạt ÷ phần thời gian đã qua; chỉ hiện từ ngày thứ 4 của kỳ.</li>
+        <li>Cuối kỳ nếu giữ tốc độ = % đã đạt ÷ phần thời gian đã qua; chỉ hiện từ ngày thứ 4 của kỳ. Với tái tục, mức này tối đa 100% vì tỷ lệ thu học phí không vượt 100%.</li>
         <li>Trung bình đến kỳ đang xem = trung bình cộng % các kỳ đã chốt trong năm, tính đến kỳ đó. Kỳ đang chạy chưa vào trung bình. Bình quân mỗi học viên mới của cả giai đoạn = tổng thực thu ÷ tổng học viên mới của các kỳ đó.</li>
         <li>"So với TB các kỳ trước" lấy kết quả chốt của kỳ đang xem (kỳ đang chạy thì lấy mức cuối kỳ nếu giữ tốc độ) trừ trung bình các kỳ trước nó trong năm.</li>
         <li>Đường doanh thu mới theo ngày lấy từ bảng theo dõi doanh số của từng tháng, quy về đúng % trong bảng KPI ở ngày cuối; dòng không ghi ngày (điều chỉnh, dòng của tháng sau) không vào đường. T2/2026 không có đường theo ngày vì sổ chỉ ghi từ ngày 01/03. Trung bình cùng ngày lấy các kỳ trước trong năm có đường theo ngày.</li>
@@ -400,7 +402,7 @@ body{margin:0;-webkit-font-smoothing:antialiased}
 </main>
 <script src="assets/d3.min.js"></script>
 <script src="dash-lite.js?v=20261208"></script>
-<script src="app.js?v=20261208"></script>
+<script src="app.js?v=20261211"></script>
 <script src="reveal.js?v=20261127"></script>
 </body>
 </html>
